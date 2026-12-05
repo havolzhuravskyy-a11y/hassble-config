@@ -9,6 +9,13 @@
 # або просто тримайте шлюз увімкненим під час поїздки.
 
 version: 1
+
+defaults:
+  publish:
+    on_change_only: true
+    min_interval: 5s
+    heartbeat: 5m
+
 devices:
   - id: sandero_obd
     name: "Renault Sandero Stepway OBD"
@@ -21,11 +28,6 @@ devices:
       tx_delay: 100ms
       init_commands:
         - "ATSP6"          # ISO 15765-4 CAN 11-bit, 500 kbit/s; базові ATZ/ATE0/ATL0/ATS0/ATH0/ATSP0 додає застосунок
-    defaults:
-      publish:
-        on_change_only: true
-        min_interval: 5s
-        heartbeat: 5m
     sensors:
       # --- стандартні Mode 01 ---
       - { key: rpm,            preset: rpm,             update_interval: 1s }
