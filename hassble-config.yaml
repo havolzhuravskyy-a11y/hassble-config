@@ -1,0 +1,114 @@
+# HassBle config для Renault Sandero Stepway 2021, 0.9 TCe (H4Bt),роботизована коробка
+# Адаптер: OBDBLE (BLE ELM327, сервіс FFF0; notify FFF1 / write FFF2)
+# Скопіювати цей файл у корінь власного GitHub-репозитарія (config.yaml),
+# потім у HassBle: Sensors → GitHub repo owner/repo → branch main → увімкнути сенсори.
+#
+# Важливо: HassBle надсилає тільки змінені значення (publish), а не неперервний потік.
+# Щоб отримувати дані лише вдома/на зарядці, керуйте шлюзом через Tasker/MacroDroid:
+#   START_GATEWAY / STOP_GATEWAY / POLL_DEVICE (intent dev.eigger.hassble.action.*)
+# або просто тримайте шлюз увімкненим під час поїздки.
+
+devices:
+  - id: sandero_obd
+    name: "Renault Sandero Stepway OBD"
+    source: obd
+    obd:
+      mac: "81:23:45:67:89:BA"
+      service_uuid: "FFF0"
+      rx_char_uuid: "FFF1"
+      tx_char_uuid: "FFF2"
+      tx_delay: 100ms
+      init_commands:
+        - "ATSP6"          # ISO 15765-4 CAN 11-bit, 500 kbit/s; базові ATZ/ATE0/ATL0/ATS0/ATH0/ATSP0 додає застосунок
+    defaults:
+      publish:
+        on_change_only: true
+        min_interval: 5s
+        heartbeat: 5m
+    sensors:
+      # --- стандартні Mode 01 ---
+      - { key: rpm,            preset: rpm,             update_interval: 1s }
+      - { key: speed,          preset: speed,           update_interval: 1s }
+      - { key: coolant_temp,   preset: coolant_temp,    update_interval: 10s }
+      - { key: fuel_level,     preset: fuel_level,      update_interval: 30s }
+      - { key: intake_temp,    preset: intake_air_temp, update_interval: 10s }
+      - { key: engine_load,    preset: engine_load,     update_interval: 2s }
+      - { key: battery_voltage, preset: battery_voltage, update_interval: 30s }
+
+      # --- виробничі DIDs Renault/Dacia (OBDb/Dacia-Sandero 2021) ---
+      # Формули: a,b,c = байти після зняття заголовка 62 + 2 байти PID-echo.
+      - key: oil_temp_est
+        mode: "22"
+        pid: "2007"
+        pre_commands: ["ATSH7E0"]
+        formula: "(a*256+b)/10-273"
+        unit: "°C"
+        device_class: temperature
+        state_class: measurement
+        accuracy_decimals: 0
+        update_interval: 30s
+
+      - key: boost_pressure
+        mode: "22"
+        pid: "2401"
+        pre_commands: ["ATSH7E0"]
+        formula: "(a*256+b)/1000"
+        unit: "bar"
+        device_class: pressure
+        state_class: measurement
+        accuracy_decimals: 3
+        update_interval: 2s
+
+      - key: ecu_supply_voltage
+        mode: "22"
+        pid: "2005"
+        pre_commands: ["ATSH7E0"]
+        formula: "(a*256+b)/100"
+        unit: "V"
+        device_class: voltage
+        state_class: measurement
+        accuracy_decimals: 2
+        update_interval: 30s
+
+      - key: fuel_level_est
+        mode: "22"
+        pid: "2881"
+        pre_commands: ["ATSH7E0"]
+        formula: "(a*256+b)*100/65535"
+        unit: "%"
+        device_class: battery
+        state_class: measurement
+        accuracy_decimals: 0
+        update_interval: 30s
+
+      - key: odometer
+        mode: "22"
+        pid: "0207"
+        pre_commands: ["ATSH743"]
+        formula: "a*65536+b*256+c"
+        unit: "km"
+        state_class: total_increasing
+        accuracy_decimals: 0
+        update_interval: 60s
+
+      - key: battery_12v
+        mode: "22"
+        pid: "3001"
+        pre_commands: ["ATSH748"]
+        formula: "a/10"
+        unit: "V"
+        device_class: voltage
+        state_class: measurement
+        accuracy_decimals: 1
+        update_interval: 30s
+
+      - key: clutch_temp
+        mode: "22"
+        pid: "3020"
+        pre_commands: ["ATSH748"]
+        formula: "a"
+        unit: "°C"
+        device_class: temperature
+        state_class: measurement
+        accuracy_decimals: 0
+        update_interval: 30s
