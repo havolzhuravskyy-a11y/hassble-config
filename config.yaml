@@ -21,7 +21,6 @@ devices:
     name: "Renault Sandero Stepway OBD"
     source: obd
     obd:
-      mac: "81:23:45:67:89:BA"
       service_uuid: "FFF0"
       rx_char_uuid: "FFF1"
       tx_char_uuid: "FFF2"
