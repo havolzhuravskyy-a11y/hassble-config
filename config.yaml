@@ -8,6 +8,7 @@
 #   START_GATEWAY / STOP_GATEWAY / POLL_DEVICE (intent dev.eigger.hassble.action.*)
 # або просто тримайте шлюз увімкненим під час поїздки.
 
+version: 1
 devices:
   - id: sandero_obd
     name: "Renault Sandero Stepway OBD"
